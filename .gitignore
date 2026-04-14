@@ -1,0 +1,9 @@
+.adk/
+.env*
+.venv
+__pycache__/
+data/.adk/
+blogger_agent/.env
+.python-version
+
+settings.local.json

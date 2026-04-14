@@ -1,17 +1,21 @@
 [project]
-name = "blogger-agent"
+name = "agentic-rag-intro-workshop"
 version = "0.1.0"
-description = "AI-driven agent designed to facilitate the exploration of the blogger agent landscape"
-authors = [{ name = "Pier Paolo Ippolito", email = "pierippolito@google.com" }]
+description = "Workshop demonstrating agentic RAG using ADK with local Ollama models"
 license = { text = "Apache-2.0" }
 readme = "README.md"
-requires-python = ">=3.10,<3.13"
+requires-python = ">=3.12"
 dependencies = [
-    "google-cloud-aiplatform[adk,agent-engines]>=1.117.0",
-    "google-genai>=1.9.0",
+    "google-cloud-aiplatform[adk,agent-engines]>=1.147.0",
+    "google-genai>=1.70.0",
     "pydantic>=2.10.6",
-    "python-dotenv>=1.0.1",
-    "google-adk>=1.0.0",
+    "python-dotenv>=1.2.2",
+    "google-adk>=1.29.0",
+    "litellm>=1.82.6",
+    "langchain-community>=0.4.1",
+    "llama-index-core>=0.14.20",
+    "llama-index-embeddings-ollama>=0.9.0",
+    "ddgs",
 ]
 
 [dependency-groups]
@@ -35,8 +39,15 @@ lint = [
     "types-requests~=2.32.4.20250913",
 ]
 
+[tool.adk]
+default_app = "blog-writer/blogger_agent"
+
 [tool.ruff]
-extend = "../../../pyproject.toml"
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["blogger_agent"]
@@ -72,6 +83,9 @@ example_question = "Write an article about Nano Banana"
 [tool.agent-starter-pack.settings]
 agent_directory = "blogger_agent"
 deployment_targets = ["agent_engine", "cloud_run"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["blog-writer"]
 
 [build-system]
 requires = ["hatchling"]
