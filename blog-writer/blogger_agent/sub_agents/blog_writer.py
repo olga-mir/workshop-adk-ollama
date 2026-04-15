@@ -12,11 +12,13 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import uuid  # noqa: F401 - Required for type hint resolution in Google ADK
+
 from google.adk.agents import Agent, LoopAgent
-from google.adk.tools import google_search
 
 from ..agent_utils import suppress_output_callback
 from ..config import config, get_model_wrapper
+from ..tools import search  # Wrapped search tool to avoid uuid type hint resolution issues
 from ..validation_checkers import BlogPostValidationChecker
 
 blog_writer = Agent(
@@ -34,7 +36,7 @@ blog_writer = Agent(
     - The codebase context will be available in the `codebase_context` state key.
     The final output must be a complete blog post in Markdown format. Do not wrap the output in a code block.
     """,
-    tools=[google_search],
+    tools=[search],
     output_key="blog_post",
     after_agent_callback=suppress_output_callback,
 )

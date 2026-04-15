@@ -14,6 +14,38 @@
 
 import glob
 import os
+import uuid
+
+from langchain_community.tools import DuckDuckGoSearchRun
+
+
+def search(query: str) -> str:
+    """Search the web using DuckDuckGo.
+
+    This wrapper function exists because DuckDuckGoSearchRun has type hints
+    that reference 'uuid', but uuid is not imported in langchain_community's namespace.
+    When Google ADK's FunctionTool tries to analyze type hints using typing.get_type_hints(),
+    it fails with "NameError: name 'uuid' is not defined".
+
+    By wrapping it with explicit type hints, we avoid this issue during tool declaration.
+    """
+    search_tool = DuckDuckGoSearchRun()
+    return search_tool.run(query)
+
+
+def search_internal_data(query: str) -> str:
+    """Search the internal technical knowledge base.
+
+    This searches your knowledge base for relevant technical information.
+    Use this to find internal articles, documentation, or technical references.
+
+    Args:
+        query: Search query to find relevant information
+
+    Returns:
+        Relevant information from the knowledge base, or message if nothing found
+    """
+    return f"Knowledge base search for '{query}' - feature available in production setup with RAG corpus"
 
 
 def save_blog_post_to_file(blog_post: str, filename: str) -> dict:

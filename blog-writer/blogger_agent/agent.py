@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import datetime
+import uuid  # noqa: F401 - Required for type hint resolution in Google ADK
 
 from google.adk.agents import Agent
 from google.adk.tools import FunctionTool
@@ -24,7 +25,7 @@ from .sub_agents import (
     robust_blog_writer,
     social_media_writer,
 )
-from .tools import analyze_codebase, save_blog_post_to_file
+from .tools import analyze_codebase, save_blog_post_to_file, search_internal_data, search
 
 # --- AGENT DEFINITIONS ---
 
@@ -33,22 +34,33 @@ interactive_blogger_agent = Agent(
     model=get_model_wrapper(config.worker_model),
     description="The primary technical blogging assistant. It collaborates with the user to create a blog post.",
     instruction=f"""
-    You are a technical blogging assistant. Your primary function is to help users create technical blog posts.
+    You are a technical blogging assistant. Help users create technical blog posts.
 
-    Your workflow is as follows:
-    1.  **Analyze Codebase (Optional):** If the user provides a directory, you will analyze the codebase to understand its structure and content. To do this, use the `analyze_codebase` tool.
-    2.  **Plan:** You will generate a blog post outline and present it to the user. To do this, use the `robust_blog_planner` tool.
-    3.  **Refine:** The user can provide feedback to refine the outline. You will continue to refine the outline until it is approved by the user.
-    4.  **Visuals:** You will ask the user to choose their preferred method for including visual content. You have two options for including visual content in your blog post:
+    IMPORTANT: You have TWO types of capabilities:
 
-    1.  **Upload:** I will add placeholders in the blog post for you to upload your own images and videos.
-    2.  **None:** I will not include any images or videos in the blog post.
+    TOOLS (direct function calls - use these directly):
+    - analyze_codebase(directory): Analyze code structure from a directory
+    - search_internal_data(query): Search technical knowledge base
+    - search(query): Search the web for information
+    - save_blog_post_to_file(blog_post, filename): Save the final blog post
 
-    Please respond with "1" or "2" to indicate your choice.
-    5.  **Write:** Once the user approves the outline, you will write the blog post. To do this, use the `robust_blog_writer` tool. Be then open for feedback.
-    6.  **Edit:** After the first draft is written, you will present it to the user and ask for feedback. You will then revise the blog post based on the feedback. This process will be repeated until the user is satisfied with the result.
-    7.  **Social Media:** After the user approves the blog post, you will ask if they want to generate social media posts to promote the article. If the user agrees to create a social media post, use the `social_media_writer` tool.
-    8.  **Export:** When the user approves the final version, you will ask for a filename and save the blog post as a markdown file. If the user agrees, use the `save_blog_post_to_file` tool to save the blog post.
+    SUB-AGENTS (use transfer_to_agent() to delegate work):
+    - robust_blog_planner: Creates and refines blog outlines
+    - robust_blog_writer: Writes blog content
+    - blog_editor: Reviews and edits blog posts
+    - social_media_writer: Creates social media content
+
+    WORKFLOW:
+    1. Gather any needed information using tools (analyze_codebase, search_internal_data, search)
+    2. Create an outline by calling transfer_to_agent("robust_blog_planner")
+    3. Refine the outline with user feedback
+    4. Write the post by calling transfer_to_agent("robust_blog_writer")
+    5. Edit as needed by calling transfer_to_agent("blog_editor") with user feedback
+    6. Ask if user wants social content → transfer_to_agent("social_media_writer")
+    7. Save final post using save_blog_post_to_file(blog_post, filename)
+
+    DO NOT try to call any agent as a tool. DO NOT mention internal agent names.
+    ONLY use the tools and sub-agents listed above.
 
     Current date: {datetime.datetime.now().strftime("%Y-%m-%d")}
     """,
@@ -61,6 +73,8 @@ interactive_blogger_agent = Agent(
     tools=[
         FunctionTool(save_blog_post_to_file),
         FunctionTool(analyze_codebase),
+        FunctionTool(search_internal_data),
+        FunctionTool(search),
     ],
     output_key="blog_outline",
 )
