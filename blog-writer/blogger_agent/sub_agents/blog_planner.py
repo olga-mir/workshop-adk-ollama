@@ -16,11 +16,11 @@ from google.adk.agents import Agent, LoopAgent
 from google.adk.tools import google_search
 
 from ..agent_utils import suppress_output_callback
-from ..config import config
+from ..config import config, get_model_wrapper
 from ..validation_checkers import OutlineValidationChecker
 
 blog_planner = Agent(
-    model=config.worker_model,
+    model=get_model_wrapper(config.worker_model),
     name="blog_planner",
     description="Generates a blog post outline.",
     instruction="""
