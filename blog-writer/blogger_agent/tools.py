@@ -18,6 +18,8 @@ import uuid
 
 from langchain_community.tools import DuckDuckGoSearchRun
 
+from .rag import search_internal_data as rag_search_internal_data
+
 
 def search(query: str) -> str:
     """Search the web using DuckDuckGo.
@@ -33,19 +35,8 @@ def search(query: str) -> str:
     return search_tool.run(query)
 
 
-def search_internal_data(query: str) -> str:
-    """Search the internal technical knowledge base.
-
-    This searches your knowledge base for relevant technical information.
-    Use this to find internal articles, documentation, or technical references.
-
-    Args:
-        query: Search query to find relevant information
-
-    Returns:
-        Relevant information from the knowledge base, or message if nothing found
-    """
-    return f"Knowledge base search for '{query}' - feature available in production setup with RAG corpus"
+# Import actual RAG implementation
+search_internal_data = rag_search_internal_data
 
 
 def save_blog_post_to_file(blog_post: str, filename: str) -> dict:
