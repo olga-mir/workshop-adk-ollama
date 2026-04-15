@@ -1,0 +1,27 @@
+version: '3'
+
+tasks:
+  setup:
+    desc: Set up the environment using uv
+    cmds:
+      - uv sync
+
+  run-local:
+    desc: Run the agent locally
+    cmds:
+      - uv run adk run blog-writer
+
+  web-local:
+    desc: Run the agent in the web UI
+    cmds:
+      - uv run adk web blog-writer
+
+  create-corpus:
+    desc: Create and populate Vertex AI RAG corpus
+    cmds:
+      - uv run python create_corpus.py
+
+  deploy:
+    desc: Deploy the agent to Vertex AI Agent Engine
+    cmds:
+      - uv run python deploy.py
